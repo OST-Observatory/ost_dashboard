@@ -366,6 +366,7 @@
 		return Number.isFinite(v) ? `${v.toFixed(digits)}${unit}` : '—';
 	}
 	const taskStateClass = { exposing: 'ok', waiting: 'mono', paused: 'warn', error: 'bad' };
+	const taskDetailClass = { waiting: 'warn', error: 'bad' };
 
 	function renderInstances(data) {
 		const list = $('ocs-list');
@@ -434,11 +435,19 @@
 				const row = document.createElement('div');
 				row.className = 'chips';
 				row.appendChild(chip(taskStateClass[t.state] || 'mono', `${t.name}: ${t.state}`));
-				if (t.detail) row.appendChild(chip('mono', t.detail, false));
 				if (Number.isFinite(t.framesSaved)) row.appendChild(chip('mono', `Frames: ${t.framesSaved} saved, ${t.framesDiscarded || 0} discarded`, false));
 				if (Number.isFinite(t.setPointC)) row.appendChild(chip('mono', `Cooling ${fmtNumber(t.sensorC, 1, ' °C')} / ${fmtNumber(t.setPointC, 0, ' °C')}, ${fmtNumber(t.coolerPercent, 0, ' %')}`, false));
 				if (t.lastFrameUtc) row.appendChild(chip('mono', `Last frame: ${formatDate(t.lastFrameUtc)}`, false));
 				tile.appendChild(row);
+				// The detail is a sentence (often an error cause with a path), not a label: a text line under the
+				// chips instead of a pill. Not shown if the activity line already says the same (OCS 0.2.0 and earlier).
+				if (t.detail && !(st.activity || '').includes(t.detail)) {
+					const detail = document.createElement('div');
+					detail.className = 'ocs-task-detail ' + (taskDetailClass[t.state] || '');
+					detail.textContent = t.detail;
+					detail.title = t.detail; // full text if the line is clamped
+					tile.appendChild(detail);
+				}
 			});
 
 			if (inst.preview && inst.preview.ts) {

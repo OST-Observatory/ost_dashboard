@@ -665,7 +665,24 @@ h2 {
 }
 .ocs-activity {
 	color: var(--text-secondary);
+	overflow-wrap: anywhere;
 }
+/* Detail of a background task (e.g. why the camera is not available): a quiet text line, at most 3 lines,
+   long paths break anywhere instead of widening the tile. */
+.ocs-task-detail {
+	font-size: 0.8rem;
+	color: var(--text-secondary);
+	padding-left: 8px;
+	border-left: 3px solid var(--border);
+	overflow-wrap: anywhere;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+	overflow: hidden;
+}
+.ocs-task-detail.warn { border-left-color: var(--warn); }
+.ocs-task-detail.bad { border-left-color: var(--bad); color: var(--bad); }
 .ocs-preview {
 	width: 100%;
 	max-height: 260px;
