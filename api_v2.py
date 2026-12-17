@@ -97,6 +97,20 @@ def _clean_task(t):
     }
 
 
+def _clean_clock(c):
+    """Computer clock of the instance (ost_ocs ADR 0010): source as in FITS TIMESRC, e.g. GNSS-TIMEBOX, NTP, UNSYNC."""
+    if not isinstance(c, dict):
+        return None
+    satellites = _number(c.get('satellites'))
+    return {
+        'source': _text(c.get('source'), 20),
+        'synchronised': _bool(c.get('synchronised')),
+        'offsetMs': _number(c.get('offsetMs')),
+        'satellites': int(satellites) if satellites is not None else None,
+        'detail': _text(c.get('detail'), 200),
+    }
+
+
 def clean_status(payload):
     """Only the documented fields, with limited lengths: no arbitrary blobs in the state file."""
     tasks = payload.get('backgroundTasks')
@@ -114,6 +128,7 @@ def clean_status(payload):
         'safety': {'state': _text(safety.get('state'), 20), 'detail': _text(safety.get('detail'), 200)} if safety else None,
         'lastFrameUtc': _text(payload.get('lastFrameUtc'), 40),
         'clients': _number(payload.get('clients')),
+        'clock': _clean_clock(payload.get('clock')),
     }
 
 

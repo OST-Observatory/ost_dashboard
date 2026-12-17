@@ -44,6 +44,23 @@ def test_status_is_stored_and_listed(client):
     assert inst['session'] is None
 
 
+def test_clock_of_the_instance_is_stored(client):
+    clock = {'source': 'GNSS-TIMEBOX', 'synchronised': True, 'offsetMs': 0.1, 'satellites': 18,
+             'detail': 'TimeBox: max |Δ| 0.1 ms over 20 readings', 'extra': 'x'}
+    client.post('/api/v2/status', json=status(clock=clock), headers=TOKEN)
+    stored = instances(client)['ost-dome']['status']['clock']
+    assert stored == {'source': 'GNSS-TIMEBOX', 'synchronised': True, 'offsetMs': 0.1, 'satellites': 18,
+                      'detail': 'TimeBox: max |Δ| 0.1 ms over 20 readings'}
+
+    # Older OST_OCS versions send no clock; nonsense is not stored as true
+    client.post('/api/v2/status', json=status(), headers=TOKEN)
+    assert instances(client)['ost-dome']['status']['clock'] is None
+    client.post('/api/v2/status', json=status(clock={'source': 'UNSYNC', 'synchronised': 'yes', 'detail': 'z' * 500}), headers=TOKEN)
+    stored = instances(client)['ost-dome']['status']['clock']
+    assert stored['synchronised'] is None
+    assert len(stored['detail']) == 200
+
+
 def test_unknown_fields_and_long_texts_are_not_stored(client):
     client.post('/api/v2/status', json=status(blob='x' * 1000, activity='y' * 1000), headers=TOKEN)
     stored = instances(client)['ost-dome']['status']

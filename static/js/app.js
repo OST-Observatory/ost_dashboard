@@ -407,6 +407,17 @@
 				chips.appendChild(chip('mono', `RA ${fmtNumber(m.raHours, 3, 'h')} Dec ${fmtNumber(m.decDeg, 2, '°')} (J2000)`, false));
 				if (m.pierSide) chips.appendChild(chip('mono', `Pier: ${m.pierSide}`, false));
 			}
+			const c = st.clock;
+			if (c && c.source) {
+				// Computer clock of the instance (TimeBox II / NTP); not synchronised: frames are flagged in the header
+				const sync = c.synchronised === true;
+				let text = sync ? `Clock: ${c.source}` : `Clock not synchronised (${c.source})`;
+				if (Number.isFinite(c.offsetMs)) text += `, ±${c.offsetMs.toFixed(1)} ms`;
+				if (Number.isFinite(c.satellites)) text += `, ${c.satellites} sat.`;
+				const clockChip = chip(sync ? 'ok' : 'bad', text);
+				if (c.detail) clockChip.title = c.detail;
+				chips.appendChild(clockChip);
+			}
 			if (st.safety && st.safety.state) {
 				chips.appendChild(chip(st.safety.state === 'ok' ? 'ok' : 'bad', `Safety: ${st.safety.state}`));
 			}
